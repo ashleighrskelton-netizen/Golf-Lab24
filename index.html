@@ -12,19 +12,16 @@
       --surface: #111a14;
       --surface-2: #0f1712;
       --card: #162019;
-      --card-2: #1a241d;
       --border: #1e2e22;
       --green: #2dce6c;
       --green-dim: #1a7a3f;
       --gold: #d4af55;
       --gold-dim: #7a6225;
       --blue: #5caeff;
-      --blue-dim: #244e79;
-      --red: #e05252;
-      --red-dim: #7a2828;
       --text: #e8f0ea;
       --muted: #708873;
       --muted-2: #56705a;
+      --red: #e05252;
       --shadow: 0 10px 30px rgba(0,0,0,0.28);
     }
 
@@ -94,7 +91,7 @@
     }
 
     .top-controls {
-      padding: 14px 16px 8px;
+      padding: 14px 16px 10px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
     }
@@ -144,7 +141,6 @@
       flex-wrap: wrap;
     }
 
-    .chip,
     .legend-item,
     .tab-btn {
       border: 1px solid var(--border);
@@ -180,7 +176,6 @@
 
     .dot-upcoming { background: var(--gold); }
     .dot-checked { background: var(--blue); }
-    
 
     #status-bar {
       text-align: center;
@@ -217,9 +212,6 @@
       padding: 14px 14px 12px;
       border-bottom: 1px solid var(--border);
       background: rgba(255,255,255,0.015);
-      position: sticky;
-      top: 126px;
-      z-index: 5;
     }
 
     .day-title {
@@ -250,8 +242,6 @@
       display: grid;
       gap: 10px;
     }
-
-    
 
     .res-top {
       display: flex;
@@ -296,8 +286,6 @@
       border: 1px solid rgba(92, 174, 255, 0.18);
     }
 
-    
-
     .duration-pill {
       background: rgba(255,255,255,0.04);
       color: var(--muted);
@@ -309,6 +297,7 @@
       font-weight: 700;
       line-height: 1.2;
       color: var(--text);
+      margin-top: 10px;
     }
 
     .res-type {
@@ -441,7 +430,6 @@
 
     @media (max-width: 1100px) {
       .days-grid { grid-template-columns: 1fr; }
-      .day-header { top: 178px; }
       .summary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
@@ -456,7 +444,6 @@
       main { padding: 10px 12px 32px; }
       .summary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .summary-value { font-size: 18px; }
-      .day-header { top: 182px; }
       .res-name { font-size: 16px; }
       .res-window-time { font-size: 13px; }
     }
@@ -479,7 +466,7 @@
 </header>
 
 <section class="top-controls">
-  <div class="summary-row" id="summary-row">
+  <div class="summary-row">
     <div class="summary-card">
       <div class="summary-label">Total Reservations</div>
       <div class="summary-value" id="summary-total">0</div>
@@ -537,7 +524,7 @@ const STORAGE_CAL_ID  = 'gl24_cal_id';
 function getConfig() {
   return {
     apiKey: localStorage.getItem(STORAGE_API_KEY) || '',
-    calId:  localStorage.getItem(STORAGE_CAL_ID)  || ''
+    calId: localStorage.getItem(STORAGE_CAL_ID) || ''
   };
 }
 
@@ -605,7 +592,11 @@ function extractBay(event) {
 
 function extractGuest(event) {
   let title = event.summary || 'Reservation';
-  title = title.replace(/bay\s*[:#]?\s*\w+/i, '').replace(/[-–—|,]/g, ' ').replace(/\s+/g, ' ').trim();
+  title = title
+    .replace(/bay\s*[:#]?\s*\w+/i, '')
+    .replace(/[-–—|,]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   return title || 'Guest';
 }
 
@@ -644,7 +635,9 @@ async function fetchFromGoogle(apiKey, calId) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || `HTTP ${res.status}`);
   }
+
   const data = await res.json();
+
   return (data.items || []).map(ev => ({
     id: ev.id,
     summary: ev.summary || 'Reservation',
@@ -697,23 +690,9 @@ function updateSummary(events) {
   const uniqueBays = new Set(events.map(ev => ev.bay)).size;
 
   document.getElementById('summary-total').textContent = String(total);
-  document.getElementById('summary-hours').textContent = totalHours % 1 === 0 ? String(totalHours) : totalHours.toFixed(1);
+  document.getElementById('summary-hours').textContent =
+    totalHours % 1 === 0 ? String(totalHours) : totalHours.toFixed(1);
   document.getElementById('summary-bays').textContent = String(uniqueBays);
-}
-
-function buildOpenSlotCard(dayDate, bayLabel, startHour, durationHours = 1) {
-  const start = new Date(dayDate);
-  start.setHours(startHour, 0, 0, 0);
-  const end = new Date(start.getTime() + durationHours * 3600000);
-  return {
-    id: `open-${dayDate.toISOString()}-${bayLabel}-${startHour}`,
-    guest: 'Open Slot',
-    bay: bayLabel,
-    bookingType: 'Available',
-    start: start.toISOString(),
-    end: end.toISOString(),
-    isOpenSlot: true
-  };
 }
 
 function groupEventsByDay(events) {
@@ -738,7 +717,6 @@ function groupEventsByDay(events) {
   });
 
   days.forEach(day => day.events.sort((a, b) => new Date(a.start) - new Date(b.start)));
-  addHelpfulOpenSlots(days);
   return days;
 }
 
@@ -756,7 +734,7 @@ function renderReservationCard(ev) {
           <span class="bay-badge">${ev.bay}</span>
           <span class="duration-pill">${durationLabel(ev.start, ev.end)}</span>
         </div>
-        <div class="res-name" style="margin-top:10px;">${ev.guest}</div>
+        <div class="res-name">${ev.guest}</div>
         <div class="res-type">${ev.bookingType || 'Reservation'}</div>
       </div>
       <span class="status-pill ${status}">${statusLabel}</span>
@@ -775,10 +753,7 @@ function render72HourView(events) {
   grid.innerHTML = '';
   updateSummary(events);
 
-  const grouped = groupEventsByDay(events).map(day => ({
-    ...day,
-    events: day.events.filter(ev => !ev.isOpenSlot)
-  }));
+  const grouped = groupEventsByDay(events);
 
   grouped.forEach(day => {
     const column = document.createElement('section');
@@ -842,7 +817,11 @@ async function loadData(demo = false) {
   try {
     const events = await fetchFromGoogle(apiKey, calId);
     render72HourView(events);
-    const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const t = new Date().toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
     statusBar.className = '';
     statusBar.textContent = `Updated ${t} · ${events.length} reservations in the next 72 hours`;
   } catch (err) {
@@ -876,10 +855,12 @@ overlay.addEventListener('click', closeSettings);
 document.getElementById('save-settings-btn').addEventListener('click', () => {
   const apiKey = document.getElementById('api-key-input').value.trim();
   const calId = document.getElementById('cal-id-input').value.trim();
+
   if (!apiKey || !calId) {
     alert('Please fill in both fields.');
     return;
   }
+
   saveConfig(apiKey, calId);
   closeSettings();
   loadData();
