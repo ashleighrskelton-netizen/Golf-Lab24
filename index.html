@@ -5,219 +5,358 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Golf Lab 24 | Reservations</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b120e;
       --surface: #111a14;
+      --surface-2: #0f1712;
       --card: #162019;
+      --card-2: #1a241d;
       --border: #1e2e22;
       --green: #2dce6c;
       --green-dim: #1a7a3f;
       --gold: #d4af55;
       --gold-dim: #7a6225;
+      --blue: #5caeff;
+      --blue-dim: #244e79;
       --red: #e05252;
       --red-dim: #7a2828;
       --text: #e8f0ea;
-      --muted: #5c7560;
-      --current-glow: rgba(45, 206, 108, 0.15);
+      --muted: #708873;
+      --muted-2: #56705a;
+      --shadow: 0 10px 30px rgba(0,0,0,0.28);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--bg);
+      background: linear-gradient(180deg, #09100c 0%, #0b120e 100%);
       font-family: 'DM Sans', sans-serif;
       color: var(--text);
       min-height: 100vh;
-      padding: 0;
     }
 
-    /* === TOP BAR === */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: var(--bg);
+      background: rgba(11, 18, 14, 0.95);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 20px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .logo {
       font-family: 'DM Serif Display', serif;
-      font-size: 18px;
+      font-size: 20px;
       letter-spacing: 0.03em;
       color: var(--green);
+      line-height: 1.05;
     }
 
-    .logo span { color: var(--muted); font-size: 13px; font-family: 'DM Sans', sans-serif; display: block; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; }
+    .logo span {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: 'DM Sans', sans-serif;
+      display: block;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     #clock {
       font-size: 13px;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
       text-align: right;
+      min-width: 96px;
     }
 
-    #clock .date-label { font-size: 11px; color: var(--muted); opacity: 0.6; display: block; text-align: right; }
+    #clock .date-label {
+      font-size: 11px;
+      color: var(--muted-2);
+      opacity: 0.85;
+      display: block;
+      text-align: right;
+      margin-top: 2px;
+    }
 
-    /* === LEGEND === */
-    .legend {
-      display: flex;
-      gap: 16px;
-      padding: 10px 20px;
+    .top-controls {
+      padding: 14px 16px 8px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .summary-value {
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .view-tabs,
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .legend-item,
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--green);
+      color: #081008;
+      border-color: transparent;
     }
 
     .legend-item {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      padding: 8px 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-upcoming { background: var(--gold); }
+    .dot-checked { background: var(--blue); }
+    .dot-open { background: var(--green); }
+
+    #status-bar {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 16px 4px;
+      min-height: 30px;
+    }
+
+    #status-bar.error { color: var(--red); }
+    #status-bar.loading { color: var(--green); }
+
+    main {
+      padding: 12px 16px 40px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .day-column {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .day-header {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.015);
+      position: sticky;
+      top: 126px;
+      z-index: 5;
+    }
+
+    .day-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-subtitle {
       font-size: 11px;
       color: var(--muted);
-      font-weight: 500;
-      letter-spacing: 0.04em;
+      margin-top: 4px;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
-    .dot { width: 8px; height: 8px; border-radius: 50%; }
-    .dot-current { background: var(--green); box-shadow: 0 0 6px var(--green); }
-    .dot-booked { background: var(--gold); }
-    .dot-open { background: var(--border); }
-
-    /* === MAIN CONTENT === */
-    main { padding: 16px 16px 40px; }
-
-    /* === HOUR BLOCK === */
-    .hour-block {
-      margin-bottom: 6px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      transition: transform 0.15s ease;
-    }
-
-    .hour-block:active { transform: scale(0.99); }
-
-    .hour-block.is-current {
-      border-color: var(--green-dim);
-      background: var(--current-glow);
-      box-shadow: 0 0 0 1px var(--green-dim), 0 4px 20px rgba(45, 206, 108, 0.08);
-    }
-
-    .hour-block.is-past {
-      opacity: 0.4;
-    }
-
-    /* === HOUR HEADER === */
-    .hour-header {
-      display: flex;
-      align-items: center;
-      padding: 10px 14px;
-      background: var(--surface);
+    .day-body {
+      padding: 12px;
+      display: grid;
       gap: 10px;
     }
 
-    .is-current .hour-header {
-      background: rgba(45, 206, 108, 0.06);
-    }
-
-    .hour-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      min-width: 68px;
-    }
-
-    .is-current .hour-label {
-      color: var(--green);
-    }
-
-    .now-badge {
-      background: var(--green);
-      color: #000;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 20px;
-    }
-
-    .slot-count {
-      margin-left: auto;
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 400;
-    }
-
-    /* === RESERVATIONS IN HOUR === */
-    .reservations-list { padding: 0 14px 10px; background: var(--card); }
-
-    .is-current .reservations-list { background: rgba(45, 206, 108, 0.03); }
-
     .res-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
     }
 
-    .res-card:last-child { border-bottom: none; }
+    .res-card.open-slot {
+      border-style: dashed;
+      background: rgba(45, 206, 108, 0.04);
+    }
+
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .res-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .bay-badge,
+    .status-pill,
+    .duration-pill {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
 
     .bay-badge {
       background: var(--gold-dim);
       color: var(--gold);
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      min-width: 48px;
-      text-align: center;
-      white-space: nowrap;
     }
 
-    .res-info { flex: 1; min-width: 0; }
+    .status-pill.upcoming {
+      background: rgba(212, 175, 85, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 85, 0.18);
+    }
+
+    .status-pill.checked {
+      background: rgba(92, 174, 255, 0.13);
+      color: var(--blue);
+      border: 1px solid rgba(92, 174, 255, 0.18);
+    }
+
+    .status-pill.open {
+      background: rgba(45, 206, 108, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(45, 206, 108, 0.18);
+    }
+
+    .duration-pill {
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
 
     .res-name {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .res-time {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .res-duration {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    /* === EMPTY HOUR === */
-    .empty-hour {
-      padding: 10px 14px;
-      background: var(--card);
+    .res-type {
       font-size: 12px;
       color: var(--muted);
-      font-style: italic;
-      opacity: 0.6;
+      margin-top: 4px;
     }
 
-    /* === SETTINGS PANEL === */
+    .res-window {
+      background: rgba(0,0,0,0.16);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .res-window-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+
+    .res-window-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 5px;
+      line-height: 1.3;
+    }
+
+    .empty-day {
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 24px 14px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      background: rgba(255,255,255,0.012);
+    }
+
     #settings-panel {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -227,6 +366,7 @@
       transform: translateY(100%);
       transition: transform 0.3s ease;
       z-index: 200;
+      box-shadow: 0 -12px 30px rgba(0,0,0,0.35);
     }
 
     #settings-panel.open { transform: translateY(0); }
@@ -238,13 +378,19 @@
       color: var(--green);
     }
 
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
 
     input[type="text"] {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       color: var(--text);
       font-size: 14px;
       font-family: 'DM Sans', sans-serif;
@@ -260,7 +406,7 @@
       background: var(--green);
       color: #000;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px;
       font-size: 14px;
       font-weight: 700;
@@ -276,18 +422,20 @@
       margin-top: 8px;
     }
 
-    /* === GEAR BUTTON === */
-    #gear-btn {
+    #gear-btn,
+    #refresh-btn {
       background: none;
       border: none;
       cursor: pointer;
-      padding: 4px;
+      padding: 4px 6px;
       color: var(--muted);
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
     }
 
-    /* === OVERLAY === */
+    #refresh-btn.spinning { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     #overlay {
       display: none;
       position: fixed;
@@ -298,67 +446,26 @@
 
     #overlay.active { display: block; }
 
-    /* === STATUS LINE === */
-    #status-bar {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 8px;
-      min-height: 28px;
+    @media (max-width: 1100px) {
+      .days-grid { grid-template-columns: 1fr; }
+      .day-header { top: 178px; }
+      .summary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    #status-bar.error { color: var(--red); }
-    #status-bar.loading { color: var(--green); }
+    @media (max-width: 640px) {
+      header {
+        padding: 12px 14px 10px;
+        align-items: flex-start;
+      }
 
-    /* === SECTION HEADER === */
-    .section-header {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 4px 0 8px;
-      opacity: 0.7;
-    }
-
-    /* === REFRESH BUTTON === */
-    #refresh-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 18px;
-      padding: 4px 8px;
-      transition: transform 0.4s ease, color 0.2s;
-    }
-
-    #refresh-btn:hover { color: var(--green); }
-    #refresh-btn.spinning { animation: spin 1s linear infinite; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* === SCROLL HINT ARROW === */
-    .scroll-hint {
-      text-align: center;
-      padding: 18px 0 4px;
-      color: var(--muted);
-      font-size: 12px;
-      opacity: 0.5;
-    }
-
-    /* === PROGRESS BAR inside current hour === */
-    .progress-bar-wrap {
-      height: 2px;
-      background: var(--border);
-      border-radius: 2px;
-      margin: 0 14px 8px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: var(--green);
-      border-radius: 2px;
-      transition: width 60s linear;
+      .logo { font-size: 18px; }
+      .top-controls { padding: 12px 12px 8px; }
+      main { padding: 10px 12px 32px; }
+      .summary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .summary-value { font-size: 18px; }
+      .day-header { top: 182px; }
+      .res-name { font-size: 16px; }
+      .res-window-time { font-size: 13px; }
     }
   </style>
 </head>
@@ -366,9 +473,9 @@
 
 <header>
   <div>
-    <div class="logo">Golf Lab 24<span>Reservation View</span></div>
+    <div class="logo">Golf Lab 24<span>72 Hour Reservation View</span></div>
   </div>
-  <div style="display:flex;align-items:center;gap:8px;">
+  <div class="header-right">
     <button id="refresh-btn" title="Refresh">↻</button>
     <button id="gear-btn" title="Settings">⚙</button>
     <div id="clock">
@@ -378,15 +485,44 @@
   </div>
 </header>
 
-<div class="legend">
-  <div class="legend-item"><div class="dot dot-current"></div> Current Hour</div>
-  <div class="legend-item"><div class="dot dot-booked"></div> Booked</div>
-  <div class="legend-item"><div class="dot dot-open"></div> Open</div>
-</div>
+<section class="top-controls">
+  <div class="summary-row" id="summary-row">
+    <div class="summary-card">
+      <div class="summary-label">Total Reservations</div>
+      <div class="summary-value" id="summary-total">0</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Total Hours Booked</div>
+      <div class="summary-value" id="summary-hours">0</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Bays In Use</div>
+      <div class="summary-value" id="summary-bays">0</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">View Range</div>
+      <div class="summary-value">72h</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="view-tabs">
+      <span class="tab-btn active">Card View</span>
+      <span class="tab-btn active">72 Hours</span>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot dot-upcoming"></span>Booked</div>
+      <div class="legend-item"><span class="dot dot-checked"></span>Current</div>
+      <div class="legend-item"><span class="dot dot-open"></span>Open Slot</div>
+    </div>
+  </div>
+</section>
 
 <div id="status-bar" class="loading">Loading reservations...</div>
 
-<main id="timeline"></main>
+<main>
+  <div class="days-grid" id="days-grid"></div>
+</main>
 
 <div id="overlay"></div>
 <div id="settings-panel">
@@ -403,9 +539,6 @@
 </div>
 
 <script>
-// ============================================================
-//  CONFIG & STORAGE
-// ============================================================
 const STORAGE_API_KEY = 'gl24_api_key';
 const STORAGE_CAL_ID  = 'gl24_cal_id';
 
@@ -421,9 +554,6 @@ function saveConfig(apiKey, calId) {
   localStorage.setItem(STORAGE_CAL_ID, calId);
 }
 
-// ============================================================
-//  CLOCK
-// ============================================================
 function updateClock() {
   const now = new Date();
   const t = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
@@ -434,39 +564,47 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-// ============================================================
-//  TIME HELPERS
-// ============================================================
-function startOf24HWindow() {
+function startOfCurrentHour() {
   const now = new Date();
   now.setMinutes(0, 0, 0);
   return now;
 }
 
-function hoursInWindow() {
-  const start = startOf24HWindow();
-  const hours = [];
-  for (let i = 0; i < 25; i++) {
-    const h = new Date(start.getTime() + i * 3600000);
-    hours.push(h);
-  }
-  return hours;
+function startOfCurrentDay(date = new Date()) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
 }
 
 function fmt12(date) {
   return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 }
 
+function fmtDayLabel(date, index) {
+  const base = date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  if (index === 0) return `Today · ${base}`;
+  if (index === 1) return `Tomorrow · ${base}`;
+  return base;
+}
+
+function durationMinutes(startISO, endISO) {
+  return Math.max(0, Math.round((new Date(endISO) - new Date(startISO)) / 60000));
+}
+
 function durationLabel(startISO, endISO) {
-  const ms = new Date(endISO) - new Date(startISO);
-  const mins = Math.round(ms / 60000);
+  const mins = durationMinutes(startISO, endISO);
   if (mins < 60) return `${mins}m`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-// Parse a "Bay X" or "Bay: X" from event title/description
 function extractBay(event) {
   const haystack = (event.summary || '') + ' ' + (event.description || '');
   const m = haystack.match(/bay\s*[:#]?\s*(\w+)/i);
@@ -474,19 +612,32 @@ function extractBay(event) {
 }
 
 function extractGuest(event) {
-  // Try to strip bay info from title for cleaner guest name
   let title = event.summary || 'Reservation';
-  title = title.replace(/bay\s*[:#]?\s*\w+/i, '').replace(/[-–—|,]/g, '').trim();
+  title = title.replace(/bay\s*[:#]?\s*\w+/i, '').replace(/[-–—|,]/g, ' ').replace(/\s+/g, ' ').trim();
   return title || 'Guest';
 }
 
-// ============================================================
-//  FETCH FROM GOOGLE CALENDAR
-// ============================================================
-async function fetchFromGoogle(apiKey, calId) {
+function getBookingType(event) {
+  const text = `${event.summary || ''} ${event.description || ''}`.toLowerCase();
+  if (text.includes('night owl')) return 'Night Owl';
+  if (text.includes('early bird')) return 'Early Bird';
+  if (text.includes('premier')) return 'Premier Member';
+  if (text.includes('member')) return 'Member Booking';
+  if (text.includes('public')) return 'Public Booking';
+  return 'Reservation';
+}
+
+function getStatus(startISO, endISO) {
   const now = new Date();
-  const timeMin = startOf24HWindow().toISOString();
-  const timeMax = new Date(startOf24HWindow().getTime() + 25 * 3600000).toISOString();
+  const start = new Date(startISO);
+  const end = new Date(endISO);
+  if (start <= now && end > now) return 'checked';
+  return 'upcoming';
+}
+
+async function fetchFromGoogle(apiKey, calId) {
+  const timeMin = startOfCurrentHour().toISOString();
+  const timeMax = new Date(startOfCurrentHour().getTime() + 72 * 3600000).toISOString();
 
   const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calId)}/events?`
     + `key=${apiKey}`
@@ -494,7 +645,7 @@ async function fetchFromGoogle(apiKey, calId) {
     + `&timeMax=${encodeURIComponent(timeMax)}`
     + `&singleEvents=true`
     + `&orderBy=startTime`
-    + `&maxResults=200`;
+    + `&maxResults=250`;
 
   const res = await fetch(url);
   if (!res.ok) {
@@ -507,185 +658,191 @@ async function fetchFromGoogle(apiKey, calId) {
     summary: ev.summary || 'Reservation',
     description: ev.description || '',
     start: ev.start?.dateTime || ev.start?.date,
-    end:   ev.end?.dateTime   || ev.end?.date,
+    end: ev.end?.dateTime || ev.end?.date,
     guest: extractGuest(ev),
-    bay:   extractBay(ev)
+    bay: extractBay(ev),
+    bookingType: getBookingType(ev)
   }));
 }
 
-// ============================================================
-//  DEMO DATA
-// ============================================================
 function buildDemoEvents() {
   const now = new Date();
-  const todayDate = now.toISOString().slice(0, 10);
+  const currentDay = startOfCurrentDay(now);
 
-  function ev(guestName, bayNum, startH, startM, durationMins) {
-    const s = new Date(`${todayDate}T${String(startH).padStart(2,'0')}:${String(startM).padStart(2,'0')}:00`);
-    const e = new Date(s.getTime() + durationMins * 60000);
+  function makeEvent(dayOffset, guestName, bayNum, startH, startM, durationMins, label = '') {
+    const day = addDays(currentDay, dayOffset);
+    const start = new Date(day);
+    start.setHours(startH, startM, 0, 0);
+    const end = new Date(start.getTime() + durationMins * 60000);
+
     return {
       id: Math.random().toString(36).slice(2),
-      summary: `${guestName} - Bay ${bayNum}`,
-      description: `Bay: ${bayNum}`,
-      start: s.toISOString(),
-      end:   e.toISOString(),
+      summary: `${guestName} - Bay ${bayNum}${label ? ' - ' + label : ''}`,
+      description: `Bay: ${bayNum}${label ? ' • ' + label : ''}`,
+      start: start.toISOString(),
+      end: end.toISOString(),
       guest: guestName,
-      bay:   `Bay ${bayNum}`
+      bay: `Bay ${bayNum}`,
+      bookingType: label || 'Reservation'
     };
   }
 
-  const h = now.getHours();
   return [
-    ev('Marcus T.',   1, h,     10, 60),
-    ev('Jordan P.',   2, h,     30, 90),
-    ev('Sofia R.',    3, h + 1, 0,  60),
-    ev('Chris W.',    1, h + 1, 30, 60),
-    ev('Ashleigh B.', 2, h + 2, 0,  120),
-    ev('David K.',    3, h + 2, 30, 60),
-    ev('Priya M.',    1, h + 3, 0,  60),
-    ev('Tyler H.',    2, h + 4, 0,  90),
-    ev('Linda G.',    3, h + 5, 15, 60),
-    ev('Raj N.',      1, h + 6, 0,  120),
-    ev('Casey O.',    2, h + 7, 45, 60),
+    makeEvent(0, 'Christopher Sarvadi', 1, 0, 0, 120, 'Night Owl'),
+    makeEvent(0, 'J. Ramirez', 2, 15, 0, 60, 'Public Booking'),
+    makeEvent(0, 'Taylor Morgan', 1, 18, 0, 120, 'Member Booking'),
+    makeEvent(1, 'Matt Presley', 1, 7, 0, 60, 'Early Bird'),
+    makeEvent(1, 'Ashleigh Shelton', 2, 17, 0, 120, 'Premier Member'),
+    makeEvent(1, 'James Presley', 1, 20, 30, 90, 'Member Booking'),
+    makeEvent(2, 'Chris Holden', 1, 23, 0, 120, 'Night Owl'),
+    makeEvent(2, 'Sofia Reed', 2, 13, 0, 60, 'Public Booking')
   ];
 }
 
-// ============================================================
-//  RENDER
-// ============================================================
-function renderTimeline(events) {
-  const timeline = document.getElementById('timeline');
-  timeline.innerHTML = '';
+function updateSummary(events) {
+  const total = events.length;
+  const totalHours = events.reduce((sum, ev) => sum + (durationMinutes(ev.start, ev.end) / 60), 0);
+  const uniqueBays = new Set(events.map(ev => ev.bay)).size;
 
-  const hours = hoursInWindow();
-  const now = new Date();
-  const currentHourTime = new Date(now);
-  currentHourTime.setMinutes(0, 0, 0);
-
-  // Group events by which hour they START in (or overlap with)
-  function eventsForHour(hourStart) {
-    const hourEnd = new Date(hourStart.getTime() + 3600000);
-    return events.filter(ev => {
-      const s = new Date(ev.start);
-      const e = new Date(ev.end);
-      return s < hourEnd && e > hourStart;
-    });
-  }
-
-  const sectionToday = document.createElement('div');
-  sectionToday.className = 'section-header';
-  sectionToday.textContent = 'Today & Next 24 Hours';
-  timeline.appendChild(sectionToday);
-
-  let scrollTarget = null;
-
-  hours.forEach((hourStart, idx) => {
-    if (idx === hours.length - 1) return; // skip the 25th fence post
-
-    const hourEnd = new Date(hourStart.getTime() + 3600000);
-    const isCurrent = hourStart.getTime() === currentHourTime.getTime();
-    const isPast = hourEnd <= now;
-    const hourEvents = eventsForHour(hourStart);
-
-    const block = document.createElement('div');
-    block.className = 'hour-block' + (isCurrent ? ' is-current' : '') + (isPast ? ' is-past' : '');
-
-    // Header
-    const header = document.createElement('div');
-    header.className = 'hour-header';
-
-    const label = document.createElement('div');
-    label.className = 'hour-label';
-    label.textContent = fmt12(hourStart);
-    header.appendChild(label);
-
-    if (isCurrent) {
-      const badge = document.createElement('span');
-      badge.className = 'now-badge';
-      badge.textContent = 'NOW';
-      header.appendChild(badge);
-    }
-
-    const slotCount = document.createElement('div');
-    slotCount.className = 'slot-count';
-    slotCount.textContent = hourEvents.length > 0 ? `${hourEvents.length} booked` : 'Open';
-    header.appendChild(slotCount);
-
-    block.appendChild(header);
-
-    // Progress bar for current hour
-    if (isCurrent) {
-      const wrap = document.createElement('div');
-      wrap.className = 'progress-bar-wrap';
-      const fill = document.createElement('div');
-      fill.className = 'progress-bar-fill';
-      const pct = (now.getMinutes() / 60) * 100;
-      fill.style.width = `${pct}%`;
-      wrap.appendChild(fill);
-      block.appendChild(wrap);
-    }
-
-    // Reservations
-    if (hourEvents.length > 0) {
-      const list = document.createElement('div');
-      list.className = 'reservations-list';
-
-      hourEvents.forEach(ev => {
-        const card = document.createElement('div');
-        card.className = 'res-card';
-
-        const bay = document.createElement('div');
-        bay.className = 'bay-badge';
-        bay.textContent = ev.bay;
-
-        const info = document.createElement('div');
-        info.className = 'res-info';
-
-        const name = document.createElement('div');
-        name.className = 'res-name';
-        name.textContent = ev.guest;
-
-        const time = document.createElement('div');
-        time.className = 'res-time';
-        time.textContent = `${fmt12(new Date(ev.start))} – ${fmt12(new Date(ev.end))}`;
-
-        info.appendChild(name);
-        info.appendChild(time);
-
-        const dur = document.createElement('div');
-        dur.className = 'res-duration';
-        dur.textContent = durationLabel(ev.start, ev.end);
-
-        card.appendChild(bay);
-        card.appendChild(info);
-        card.appendChild(dur);
-        list.appendChild(card);
-      });
-
-      block.appendChild(list);
-    } else {
-      const empty = document.createElement('div');
-      empty.className = 'empty-hour';
-      empty.textContent = 'No reservations';
-      block.appendChild(empty);
-    }
-
-    timeline.appendChild(block);
-
-    if (isCurrent) scrollTarget = block;
-  });
-
-  // Scroll to current hour
-  if (scrollTarget) {
-    setTimeout(() => {
-      scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
-  }
+  document.getElementById('summary-total').textContent = String(total);
+  document.getElementById('summary-hours').textContent = totalHours % 1 === 0 ? String(totalHours) : totalHours.toFixed(1);
+  document.getElementById('summary-bays').textContent = String(uniqueBays);
 }
 
-// ============================================================
-//  LOAD DATA
-// ============================================================
+function buildOpenSlotCard(dayDate, bayLabel, startHour, durationHours = 1) {
+  const start = new Date(dayDate);
+  start.setHours(startHour, 0, 0, 0);
+  const end = new Date(start.getTime() + durationHours * 3600000);
+  return {
+    id: `open-${dayDate.toISOString()}-${bayLabel}-${startHour}`,
+    guest: 'Open Slot',
+    bay: bayLabel,
+    bookingType: 'Available',
+    start: start.toISOString(),
+    end: end.toISOString(),
+    isOpenSlot: true
+  };
+}
+
+function addHelpfulOpenSlots(groupedDays) {
+  groupedDays.forEach((dayGroup) => {
+    if (dayGroup.events.length >= 3) return;
+
+    const candidateHours = [9, 13, 16];
+    const bays = ['Bay 1', 'Bay 2'];
+
+    for (let i = 0; i < candidateHours.length && dayGroup.events.length < 3; i++) {
+      const hour = candidateHours[i];
+      const bay = bays[i % bays.length];
+      const overlaps = dayGroup.events.some(ev => {
+        if (ev.isOpenSlot) return false;
+        const s = new Date(ev.start);
+        const e = new Date(ev.end);
+        const slotStart = new Date(dayGroup.date);
+        slotStart.setHours(hour, 0, 0, 0);
+        const slotEnd = new Date(slotStart.getTime() + 3600000);
+        return ev.bay === bay && s < slotEnd && e > slotStart;
+      });
+
+      if (!overlaps) {
+        dayGroup.events.push(buildOpenSlotCard(dayGroup.date, bay, hour, 1));
+      }
+    }
+
+    dayGroup.events.sort((a, b) => new Date(a.start) - new Date(b.start));
+  });
+}
+
+function groupEventsByDay(events) {
+  const days = [0, 1, 2].map(offset => {
+    const date = addDays(startOfCurrentDay(), offset);
+    return {
+      date,
+      label: fmtDayLabel(date, offset),
+      events: []
+    };
+  });
+
+  events.forEach(ev => {
+    const start = new Date(ev.start);
+    days.forEach(day => {
+      const dayStart = new Date(day.date);
+      const dayEnd = addDays(dayStart, 1);
+      if (start >= dayStart && start < dayEnd) {
+        day.events.push(ev);
+      }
+    });
+  });
+
+  days.forEach(day => day.events.sort((a, b) => new Date(a.start) - new Date(b.start)));
+  addHelpfulOpenSlots(days);
+  return days;
+}
+
+function renderReservationCard(ev) {
+  const card = document.createElement('div');
+  card.className = 'res-card' + (ev.isOpenSlot ? ' open-slot' : '');
+
+  const status = ev.isOpenSlot ? 'open' : getStatus(ev.start, ev.end);
+  const statusLabel = status === 'checked' ? 'Current' : status === 'open' ? 'Open Slot' : 'Booked';
+
+  card.innerHTML = `
+    <div class="res-top">
+      <div>
+        <div class="res-meta">
+          <span class="bay-badge">${ev.bay}</span>
+          <span class="duration-pill">${durationLabel(ev.start, ev.end)}</span>
+        </div>
+        <div class="res-name" style="margin-top:10px;">${ev.guest}</div>
+        <div class="res-type">${ev.bookingType || 'Reservation'}</div>
+      </div>
+      <span class="status-pill ${status}">${statusLabel}</span>
+    </div>
+    <div class="res-window">
+      <div class="res-window-label">Reservation Window</div>
+      <div class="res-window-time">${fmt12(new Date(ev.start))} – ${fmt12(new Date(ev.end))}</div>
+    </div>
+  `;
+
+  return card;
+}
+
+function render72HourView(events) {
+  const grid = document.getElementById('days-grid');
+  grid.innerHTML = '';
+  updateSummary(events);
+
+  const grouped = groupEventsByDay(events);
+
+  grouped.forEach(day => {
+    const column = document.createElement('section');
+    column.className = 'day-column';
+
+    const dayHeader = document.createElement('div');
+    dayHeader.className = 'day-header';
+    dayHeader.innerHTML = `
+      <div class="day-title">${day.label}</div>
+      <div class="day-subtitle">${day.events.filter(ev => !ev.isOpenSlot).length} reservations scheduled</div>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'day-body';
+
+    if (!day.events.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-day';
+      empty.textContent = 'No reservations scheduled for this day.';
+      body.appendChild(empty);
+    } else {
+      day.events.forEach(ev => body.appendChild(renderReservationCard(ev)));
+    }
+
+    column.appendChild(dayHeader);
+    column.appendChild(body);
+    grid.appendChild(column);
+  });
+}
+
 async function loadData(demo = false) {
   const statusBar = document.getElementById('status-bar');
   const refreshBtn = document.getElementById('refresh-btn');
@@ -696,11 +853,11 @@ async function loadData(demo = false) {
     statusBar.textContent = 'Loading demo data...';
     setTimeout(() => {
       const events = buildDemoEvents();
-      renderTimeline(events);
+      render72HourView(events);
       statusBar.className = '';
-      statusBar.textContent = `Demo mode • ${events.length} reservations shown`;
+      statusBar.textContent = `Demo mode • ${events.length} reservations shown across 72 hours`;
       refreshBtn.classList.remove('spinning');
-    }, 600);
+    }, 450);
     return;
   }
 
@@ -708,7 +865,7 @@ async function loadData(demo = false) {
   if (!apiKey || !calId) {
     statusBar.className = 'error';
     statusBar.textContent = 'Tap ⚙ to set up your Google Calendar connection';
-    renderTimeline([]);
+    render72HourView([]);
     refreshBtn.classList.remove('spinning');
     return;
   }
@@ -718,29 +875,26 @@ async function loadData(demo = false) {
 
   try {
     const events = await fetchFromGoogle(apiKey, calId);
-    renderTimeline(events);
+    render72HourView(events);
     const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
     statusBar.className = '';
-    statusBar.textContent = `Updated ${t} · ${events.length} reservations`;
+    statusBar.textContent = `Updated ${t} · ${events.length} reservations in the next 72 hours`;
   } catch (err) {
     statusBar.className = 'error';
     statusBar.textContent = `Error: ${err.message}`;
-    renderTimeline([]);
+    render72HourView([]);
   }
 
   refreshBtn.classList.remove('spinning');
 }
 
-// ============================================================
-//  SETTINGS PANEL
-// ============================================================
-const panel   = document.getElementById('settings-panel');
+const panel = document.getElementById('settings-panel');
 const overlay = document.getElementById('overlay');
 
 function openSettings() {
   const { apiKey, calId } = getConfig();
   document.getElementById('api-key-input').value = apiKey;
-  document.getElementById('cal-id-input').value  = calId;
+  document.getElementById('cal-id-input').value = calId;
   panel.classList.add('open');
   overlay.classList.add('active');
 }
@@ -755,7 +909,7 @@ overlay.addEventListener('click', closeSettings);
 
 document.getElementById('save-settings-btn').addEventListener('click', () => {
   const apiKey = document.getElementById('api-key-input').value.trim();
-  const calId  = document.getElementById('cal-id-input').value.trim();
+  const calId = document.getElementById('cal-id-input').value.trim();
   if (!apiKey || !calId) {
     alert('Please fill in both fields.');
     return;
@@ -771,20 +925,13 @@ document.getElementById('load-demo-btn').addEventListener('click', () => {
 });
 
 document.getElementById('refresh-btn').addEventListener('click', () => loadData());
-
-// ============================================================
-//  AUTO-REFRESH EVERY 60 SECONDS
-// ============================================================
 setInterval(() => loadData(), 60000);
 
-// ============================================================
-//  INIT
-// ============================================================
 const { apiKey, calId } = getConfig();
 if (apiKey && calId) {
   loadData();
 } else {
-  loadData(true); // show demo on first visit
+  loadData(true);
 }
 </script>
 </body>
