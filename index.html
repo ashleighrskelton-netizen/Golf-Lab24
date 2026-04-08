@@ -180,7 +180,7 @@
 
     .dot-upcoming { background: var(--gold); }
     .dot-checked { background: var(--blue); }
-    .dot-open { background: var(--green); }
+    
 
     #status-bar {
       text-align: center;
@@ -251,10 +251,7 @@
       gap: 10px;
     }
 
-    .res-card.open-slot {
-      border-style: dashed;
-      background: rgba(45, 206, 108, 0.04);
-    }
+    
 
     .res-top {
       display: flex;
@@ -299,11 +296,7 @@
       border: 1px solid rgba(92, 174, 255, 0.18);
     }
 
-    .status-pill.open {
-      background: rgba(45, 206, 108, 0.12);
-      color: var(--green);
-      border: 1px solid rgba(45, 206, 108, 0.18);
-    }
+    
 
     .duration-pill {
       background: rgba(255,255,255,0.04);
@@ -513,7 +506,6 @@
     <div class="legend">
       <div class="legend-item"><span class="dot dot-upcoming"></span>Booked</div>
       <div class="legend-item"><span class="dot dot-checked"></span>Current</div>
-      <div class="legend-item"><span class="dot dot-open"></span>Open Slot</div>
     </div>
   </div>
 </section>
@@ -724,35 +716,6 @@ function buildOpenSlotCard(dayDate, bayLabel, startHour, durationHours = 1) {
   };
 }
 
-function addHelpfulOpenSlots(groupedDays) {
-  groupedDays.forEach((dayGroup) => {
-    if (dayGroup.events.length >= 3) return;
-
-    const candidateHours = [9, 13, 16];
-    const bays = ['Bay 1', 'Bay 2'];
-
-    for (let i = 0; i < candidateHours.length && dayGroup.events.length < 3; i++) {
-      const hour = candidateHours[i];
-      const bay = bays[i % bays.length];
-      const overlaps = dayGroup.events.some(ev => {
-        if (ev.isOpenSlot) return false;
-        const s = new Date(ev.start);
-        const e = new Date(ev.end);
-        const slotStart = new Date(dayGroup.date);
-        slotStart.setHours(hour, 0, 0, 0);
-        const slotEnd = new Date(slotStart.getTime() + 3600000);
-        return ev.bay === bay && s < slotEnd && e > slotStart;
-      });
-
-      if (!overlaps) {
-        dayGroup.events.push(buildOpenSlotCard(dayGroup.date, bay, hour, 1));
-      }
-    }
-
-    dayGroup.events.sort((a, b) => new Date(a.start) - new Date(b.start));
-  });
-}
-
 function groupEventsByDay(events) {
   const days = [0, 1, 2].map(offset => {
     const date = addDays(startOfCurrentDay(), offset);
@@ -781,10 +744,10 @@ function groupEventsByDay(events) {
 
 function renderReservationCard(ev) {
   const card = document.createElement('div');
-  card.className = 'res-card' + (ev.isOpenSlot ? ' open-slot' : '');
+  card.className = 'res-card';
 
-  const status = ev.isOpenSlot ? 'open' : getStatus(ev.start, ev.end);
-  const statusLabel = status === 'checked' ? 'Current' : status === 'open' ? 'Open Slot' : 'Booked';
+  const status = getStatus(ev.start, ev.end);
+  const statusLabel = status === 'checked' ? 'Current' : 'Booked';
 
   card.innerHTML = `
     <div class="res-top">
@@ -812,7 +775,10 @@ function render72HourView(events) {
   grid.innerHTML = '';
   updateSummary(events);
 
-  const grouped = groupEventsByDay(events);
+  const grouped = groupEventsByDay(events).map(day => ({
+    ...day,
+    events: day.events.filter(ev => !ev.isOpenSlot)
+  }));
 
   grouped.forEach(day => {
     const column = document.createElement('section');
@@ -822,7 +788,7 @@ function render72HourView(events) {
     dayHeader.className = 'day-header';
     dayHeader.innerHTML = `
       <div class="day-title">${day.label}</div>
-      <div class="day-subtitle">${day.events.filter(ev => !ev.isOpenSlot).length} reservations scheduled</div>
+      <div class="day-subtitle">${day.events.length} reservations scheduled</div>
     `;
 
     const body = document.createElement('div');
